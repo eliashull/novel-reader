@@ -1,0 +1,114 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Book structure file — copy to books/<book-id>/book.yaml and fill in.
+# Full instructions: docs/01-book-structure.md
+#
+# For every entry, give:
+#   pdf_pages:     the PDF page where it starts, as shown in your PDF viewer's
+#                  page box (first page of the file = 1). Either a start page
+#                  (the end is filled in from the next entry) or [start, end].
+#   printed_page:  optional — the page number printed in the book, as text
+#                  ("1", "xii", "A-3"). Used for cross-checking and for
+#                  showing print page references in the reader.
+#
+# Optional fields you don't need can be left blank, set to "", or deleted.
+#
+# Check your work:  python pipeline/structure.py books/<book-id>/book.yaml
+# ─────────────────────────────────────────────────────────────────────────────
+
+book:
+  id: my-book-1e                 # lowercase letters, digits, hyphens; used in folder names and URLs.
+                                 # Readable and specific (e.g. loewenfeld-the-pupil, walsh-hoyt-6e);
+                                 # never change it once the book's export has been used
+  title: "Full Book Title"
+  edition: "1st"                 # optional
+  year: 2024                     # optional; year of this edition
+  language: en                   # optional (default en); main language, for accessibility
+  authors: ["Author One"]        # optional; for books written by one or more authors
+  editors: ["Editor One", "Editor Two"]   # optional; for edited books with chapter contributors
+  subject: "Neuro-Ophthalmology"  # optional; shown in the library and used for its subject filter
+                                 # (several: subjects: ["Neuro-Ophthalmology", "Neurology"])
+  description: >                 # optional; shown in the library
+    One or two sentences describing the book.
+  copyright: "© 2024 Rights Holder. All rights reserved."   # optional
+  # cover: source/cover.jpg      # optional; the library's thumbnail. Or a PDF page: cover: 1,
+                                 # or cover: { pdf: source/front.pdf, page: 1 }
+  # listed: false                # build it but leave it out of the library (drafts; the reader still opens it)
+
+source:
+  pdf: source/my-book.pdf        # relative to this file. Omit if every entry has its own pdf
+                                 # (see "Pre-split PDFs" in the docs)
+
+front_matter:                    # optional
+  - { title: "Front Matter", pdf_pages: [1, 18], printed_page: "i" }
+
+# ── Book with sections ──────────────────────────────────────────────────────
+# Delete this block and use the flat "chapters:" block below if the book
+# has no sections/parts.
+sections:
+  - title: "First Section Title"
+    # num: "I"                   # optional; defaults to I, II, III ...
+    # intro: { pdf_pages: 19, printed_page: "1" }   # optional section intro page(s)
+    chapters:
+      - title: "First Chapter Title"
+        pdf_pages: 19
+        printed_page: "1"
+        authors: ["Contributor One", "Contributor Two"]   # optional; only for chapters with their own authors
+      - title: "Second Chapter Title"
+        pdf_pages: 63
+        printed_page: "45"
+
+  - title: "Second Section Title"
+    chapters:
+      - title: "Third Chapter Title"
+        pdf_pages: 116
+        printed_page: "98"
+
+# ── Book without sections ───────────────────────────────────────────────────
+# chapters:
+#   - { title: "First Chapter Title", pdf_pages: 19, printed_page: "1" }
+#   - { title: "Second Chapter Title", pdf_pages: 63, printed_page: "45" }
+
+back_matter:                     # optional (appendices, glossary — content worth reading)
+  - { title: "Appendix A: Title", pdf_pages: 1198, printed_page: "1180" }
+
+exclude:                         # optional; PDF pages to leave out (printed index, blank pages, ads)
+  - [1219, 1278]
+
+# For a book imported from an earlier HTML build instead of converted (docs/07-import.md):
+# import:
+#   html: source/old-build             # front/, section-01/, ch01/ … each with content.html and images/
+#   pages: source/book-pages.json.gz   # from page_text.py
+
+# Optional settings for Step 2 (PDF -> Markdown). See docs/02-pdf-to-markdown.md.
+# These worked well for a scanned textbook on a 4 GB GPU:
+# convert:
+#   marker_config:
+#     force_ocr: true
+#     layout_batch_size: 4
+#     detection_batch_size: 4
+#     recognition_batch_size: 32
+#     table_rec_batch_size: 4
+#     html_tables_in_markdown: true
+#     paginate_output: true
+#     filter_blank_pages: true
+
+# Optional rules for Step 3 (cleanup). See docs/03-cleanup.md.
+# Rules give every chapter a first draft of heading levels, based on heading style;
+# you then correct each chapter in books/<book-id>/outline/<id>.txt.
+# clean:
+#   headings:
+#     - { match: "^references$", level: 2 }
+#     - { style: caps, level: 3 }         # ALL-CAPS subsections
+#     - { style: sentence, level: 4 }     # Sentence-case minor headings
+#     - { level: 2 }                      # everything else: main sections
+#   footnotes: true                       # for books that print numbered notes at the foot of the page
+#   footnotes_at: paragraph               # show each note after the paragraph citing it (default); or: end
+#   drop_sections: ['^contents$']         # for books where each chapter opens with its own contents list
+
+# Optional settings for Step 4 (reader build). See docs/04-build.md.
+# build:
+#   page_markers: true                  # keep printed page markers in the reader's text (default: removed)
+
+# Optional settings for the retrieval export. See docs/05-retrieval-export.md.
+# export:
+#   reader_url: https://novel.utah.edu/library/reader/   # where deep links point (this is the default)

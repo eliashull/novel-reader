@@ -1,0 +1,26 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Library settings — copy to library.yaml in the project folder (next to site/
+# and books/). Every setting is optional; delete any you don't need.
+# Full instructions: docs/06-library.md
+#
+# Rebuild the library after editing:  python pipeline/library.py
+# ─────────────────────────────────────────────────────────────────────────────
+
+title: "NOVEL Clinical Library"
+eyebrow: "Neuro-Ophthalmology Virtual Education Library"
+intro: "Authoritative reference texts for neuro-ophthalmology and related disciplines."
+
+# Book ids in the order to list them; any book not named follows, by title.
+# order: [walsh-hoyt-6e, practical-viewing-of-the-optic-disc]
+
+# Books to list as coming soon (no link). Only the title is required.
+# coming_soon:
+#   - title: "Walsh & Hoyt's Clinical Neuro-Ophthalmology"
+#     edition: "6th"
+#     editors: ["Neil R. Miller", "Nancy J. Newman"]
+#     subject: "Neuro-Ophthalmology"
+#     description: "One or two sentences about the book."
+#     cover: covers/walsh-hoyt.jpg       # optional; an image file, relative to this file
+
+footer: "NOVEL — Neuro-Ophthalmology Virtual Education Library"
+# home_url: "https://novel.utah.edu/"

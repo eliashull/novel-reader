@@ -1,0 +1,12 @@
+# NOVEL pipeline
+# Install the CUDA build of PyTorch AFTER these (see docs/02-pdf-to-markdown.md),
+# because installing marker-pdf can replace it with the CPU build.
+
+# Step 1: book structure
+pyyaml
+pypdfium2
+
+# Step 2: PDF -> Markdown (versions as used in the original pdf2epub)
+marker-pdf==1.10.2
+transformers==4.57.6
+pillow

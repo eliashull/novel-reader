@@ -1,0 +1,16 @@
+{
+  "book_id": "practical-viewing-of-the-optic-disc",
+  "book_title": "Practical Viewing of the Optic Disc",
+  "edition": "1st",
+  "parse_date": "2026-11-19T15:14:23",
+  "section_count": 294,
+  "passage_count": 334,
+  "ids_locked": true,
+  "sha256": {
+    "sections.jsonl": "e46613ed4090bdfb5bbbcbc8533a36356fcd638bd4454936677540a8d37e3824",
+    "passages.jsonl": "8a40c979ab70a0315396a1ba7f3b85f3a22298d3c9ee2dabf0cff90b5a1f458e"
+  },
+  "changes_since_last_export": null,
+  "lock_changes": [],
+  "curriculum_tags_without_section": []
+}

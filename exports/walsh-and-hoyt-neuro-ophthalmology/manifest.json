@@ -1,0 +1,16 @@
+{
+  "book_id": "walsh-and-hoyt-neuro-ophthalmology",
+  "book_title": "Walsh & Hoyt's Clinical Neuro-Ophthalmology",
+  "edition": "6th",
+  "parse_date": "2026-11-19T15:24:28",
+  "section_count": 4425,
+  "passage_count": 5986,
+  "ids_locked": false,
+  "sha256": {
+    "sections.jsonl": "91283a3555070bb7e70444a0782480edfd24bfa09e888fa849365603844201a5",
+    "passages.jsonl": "21cc69f5f88deda57ec14ff6dc3f659946605f0ab93190668ff907147afa6dc0"
+  },
+  "changes_since_last_export": null,
+  "lock_changes": [],
+  "curriculum_tags_without_section": []
+}
