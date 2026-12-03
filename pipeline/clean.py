@@ -1763,7 +1763,14 @@ def check_markdown(md: str, rules: dict) -> list[Issue]:
                 if m and (not m.group(1).strip() or m.group(1).startswith("TODO")):
                     issues.append(Issue("fix", ln, f"image needs alt text: {m.group(2)}"))
         elif k == "table":
-            if "<th" not in t:
+            # cells per row, leaving out a row that is only a group heading
+            row_cells = [len(re.findall(r"<t[hd][\s>]", r)) for r in re.findall(r"<tr[\s>].*?</tr>", t, re.S)
+                         if not re.fullmatch(r"\s*<th[^>]*scope=\"rowgroup\"[^>]*>.*?</th>\s*", r.split(">", 1)[1].rsplit("</tr", 1)[0], re.S)]
+            if row_cells and max(row_cells) <= 1:
+                issues.append(Issue("review", ln, "table has only one column: it's probably a list. If so, rewrite it "
+                                                  "as a list (a first row that names the list becomes its title; keep "
+                                                  "the \"Table N\" line so references to it still make sense)"))
+            elif "<th" not in t:
                 issues.append(Issue("fix", ln, "table has no header cells"))
             if re.search(r"\\n", t):
                 issues.append(Issue("review", ln, "table contains the characters \\n (an OCR artifact; "

@@ -107,6 +107,87 @@ def _inline(md: str) -> str:
     return m.group(1) if m else h
 
 
+# ── Lists: make sure every list in the master Markdown becomes an HTML list ────
+
+LIST_ITEM_LINE = re.compile(r"^( *)(?:[-*+]|\d{1,4}[.)])\s+\S")
+BULLET_CHAR = re.compile(r"^( *)[•▪●■◦]\s+")                 # bullets from the PDF -> "- "
+DASH_BULLET = re.compile(r"^( *)[–—]\s+")                    # "– item": a list only when 2+ lines in a row
+
+
+def normalize_lists(text: str) -> str:
+    """Fix the ways a list in the master Markdown fails to become an HTML list:
+    bullet characters (•) instead of "-"; a list written right under a sentence with no
+    blank line between; a list indented 4+ spaces with no list above it (Markdown would
+    make it a code block, shown in a grey box with the dashes); and sub-items indented
+    by only 2-3 spaces (Markdown would flatten them). Also un-indents any other text
+    indented like a code block: these books have no code."""
+    # a fenced ``` block: these books have no code, so it's lines of text (an outline or a few
+    # rows of figures): one item per line, nested by indent
+    def unfence(m):
+        body = [ln.expandtabs(4) for ln in m.group(1).split("\n") if ln.strip()]
+        if not body:
+            return ""
+        ind = sorted({len(ln) - len(ln.lstrip(" ")) for ln in body})
+        return "\n".join("    " * ind.index(len(ln) - len(ln.lstrip(" "))) + "- " + ln.strip() for ln in body)
+    text = re.sub(r"(?m)^[ \t]*```[^\n]*\n(.*?)\n[ \t]*```[ \t]*$", unfence, text, flags=re.S)
+    blocks = re.split(r"\n[ \t]*\n", text)
+    out: list[str] = []
+    for b in blocks:
+        lines = b.split("\n")
+        if lines and lines[0].lstrip().startswith("<"):      # HTML: tables, page markers, figures' raw HTML
+            out.append(b)
+            continue
+        # bullet characters
+        lines = [BULLET_CHAR.sub(r"\1- ", ln) for ln in lines]
+        dash = [bool(DASH_BULLET.match(ln)) for ln in lines]
+        lines = [DASH_BULLET.sub(r"\1- ", ln) if dash[i] and ((i > 0 and dash[i - 1]) or (i + 1 < len(lines) and dash[i + 1]))
+                 else ln for i, ln in enumerate(lines)]
+        # a list right under a sentence: give it its own block
+        first_item = next((i for i, ln in enumerate(lines) if re.match(r"^ {0,3}[-+]\s+\S", ln)), None)
+        if (first_item and not LIST_ITEM_LINE.match(lines[0]) and not lines[0].startswith(("#", "!", "|", " "))
+                and all(LIST_ITEM_LINE.match(ln) or ln.startswith(" ") or not ln.strip() for ln in lines[first_item:])):
+            out.append("\n".join(lines[:first_item]))
+            lines = lines[first_item:]
+        # an item split by a page or column break: its second half starts in lowercase, less
+        # indented than the item before it, which doesn't end a sentence ("- and venous …")
+        joined: list[str] = []
+        shallowest = None                           # the least-indented item so far in this block
+        for ln in lines:
+            m = re.match(r"^( *)[-+*]\s+(\S.*)$", ln.expandtabs(4))
+            pm = LIST_ITEM_LINE.match(joined[-1].expandtabs(4)) if joined else None
+            if pm and (shallowest is None or len(pm.group(1)) < shallowest):
+                shallowest = len(pm.group(1))
+            if (m and pm and shallowest is not None and len(m.group(1)) < shallowest and re.match(r"[a-z]", m.group(2))
+                    and not re.match(r"[a-z]{1,4}[.)]\s", m.group(2))
+                    and not re.search(r"[.!?:;)\]]\s*$", joined[-1])):
+                joined[-1] = joined[-1].rstrip() + " " + m.group(2)
+            else:
+                joined.append(ln)
+        lines = joined
+        # starts indented like a code block, with no list above it
+        prev_is_list = bool(out) and bool(LIST_ITEM_LINE.match(out[-1].split("\n")[0]))
+        if lines and lines[0].expandtabs(4).startswith("    ") and not prev_is_list:
+            lines = [ln.expandtabs(4) for ln in lines]
+            nonblank = [ln for ln in lines if ln.strip()]
+            if LIST_ITEM_LINE.match(lines[0]) or len(nonblank) == 1:
+                # a list (or one line): un-indent by its first line, keeping the nesting inside it
+                cut = len(lines[0]) - len(lines[0].lstrip(" "))
+                lines = [ln[min(cut, len(ln) - len(ln.lstrip(" "))):] for ln in lines]
+            else:
+                # several indented lines of text: an outline, one line per item, nested by indent
+                ind = sorted({len(ln) - len(ln.lstrip(" ")) for ln in nonblank})
+                lines = ["    " * ind.index(len(ln) - len(ln.lstrip(" "))) + "- " + ln.strip() for ln in nonblank]
+
+        # sub-items indented 1-3 spaces deeper than their parent: one level = 4 spaces
+        indents = sorted({len(m.group(1)) for ln in lines for m in [LIST_ITEM_LINE.match(ln)] if m})
+        if len(indents) > 1 and any(b2 - a2 < 4 for a2, b2 in zip(indents, indents[1:])):
+            level = {ind: 4 * k for k, ind in enumerate(indents)}
+            lines = [(" " * level[len(m.group(1))] + ln.lstrip(" ")) if (m := LIST_ITEM_LINE.match(ln)) else ln
+                     for ln in lines]
+        out.append("\n".join(lines))
+    return "\n\n".join(out)
+
+
 class Converter:
     def __init__(self, unit: Unit, rules: dict, images_out: dict):
         self.unit = unit
@@ -264,6 +345,7 @@ class Converter:
 
     def convert(self, text: str) -> str:
         text, notes_section = self.footnotes(text)
+        text = normalize_lists(text)
         blocks = _blocks(text)
         out: list[str] = []
         skip = set()

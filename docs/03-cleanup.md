@@ -294,6 +294,28 @@ First review the heading outlines (above). Then open `work/clean/review.md`. Eac
   - *table row … looks like a group heading*: replace that row with `<tr><th colspan="9" scope="rowgroup">Group name</th></tr>` (using the table's number of columns).
   - *reference list numbering jumps* (**Fix**): usually a reference merged into the one before it, or lost. If the printed book itself skips or repeats the number, add `<!-- as printed -->` at the end of that reference's line; the check then accepts it, and the build still shows the number as printed (a number printed twice gets its own link target, so the page stays valid HTML). The same marker accepts a line in a reference list that isn't a reference, such as a printed note. It's invisible in the reader and works only in reference lists.
   - *this reference looks like the rest of the one above it*: a reference split in two by a page or column break that wasn't joined automatically (usually because the first half already ends with a year, so it might be complete). Compare with the printed page: if it's one reference, join the two lines; if the second is a separate reference that lost its authors, restore them.
+  - *table has only one column: it's probably a list*: the PDF's "table" is a single column of items, which reads better, and is simpler for screen readers, as a list. Compare with the printed page; if it is a list, rewrite it. A first row that names the list becomes its title, and the "Table N" line stays, so references to the table still make sense:
+
+    ```markdown
+    **Table 8-1.**
+
+    <table>
+      <tr><td>Causes of Pigmented Disc Lesions</td></tr>
+      <tr><td>Melanocytoma</td></tr>
+      <tr><td>Papilla nigra</td></tr>
+    </table>
+    ```
+
+    becomes
+
+    ```markdown
+    **Table 8-1. Causes of Pigmented Disc Lesions**
+
+    - Melanocytoma
+    - Papilla nigra
+    ```
+
+    Items under a line ending in a colon ("Manifesting as:") go one level in, with four spaces before the `-`. If the one-column table turns out to be OCR fragments rather than a list, rebuild it from the printed page or delete it. If it's a genuine one-column table, leave it: the item is only a suggestion.
   - *table follows another table with a different number of columns*: usually the second half of a table that continues on the next page, read with a column missing or extra. If it is, move its rows into the first table (fixing the columns) and delete its `<table>` tags. Tables with the same number of columns are joined automatically.
   - *the same words repeat many times in a row*: OCR sometimes gets stuck and writes a word over and over, or copies one table cell into every column. Compare with the printed page and correct it.
   - *LaTeX math in text*: a formula too complex to rewrite automatically. Check it against the page; rewrite it as text if you can (`<sup>`, `<sub>` and ordinary symbols), since screen readers read raw LaTeX poorly.
